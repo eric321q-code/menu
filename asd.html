@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深海星圖 · 收入結構全覽</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-abyss: #030a12;
+      --bg-deep: #061423;
+      --glass-bg: rgba(8, 28, 48, 0.55);
+      --glass-border: rgba(56, 224, 242, 0.25);
+      --glass-glow: rgba(0, 229, 255, 0.14);
+      --aqua-bright: #38f2ff;
+      --aqua-mid: #00b8d9;
+      --aqua-deep: #006680;
+      --cyan-neon: #7ef9ff;
+      --teal-mist: #1d6f82;
+      --text-main: #e6faff;
+      --text-muted: #7fb3c4;
+      --accent-gold: #ffd166;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 15%, #09243d 0%, #04101d 45%, #02070d 100%);
+      color: var(--text-main);
+      font-family: 'Noto Sans TC', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 背景星海 Canvas */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* 神秘極光光暈 */
+    .aurora-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.35), transparent 70%);
+      top: -120px;
+      left: -80px;
+    }
+    .orb-2 {
+      width: 560px;
+      height: 560px;
+      background: radial-gradient(circle, rgba(13, 148, 136, 0.28), transparent 70%);
+      bottom: -160px;
+      right: -100px;
+      animation-delay: -6s;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 30px) scale(1.12); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    /* 頂部標題與控制列 */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(56, 242, 255, 0.16);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mystic-emblem {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid var(--aqua-bright);
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(56, 242, 255, 0.2), transparent 70%);
+      box-shadow: 0 0 22px rgba(56, 242, 255, 0.35), inset 0 0 12px rgba(56, 242, 255, 0.25);
+      position: relative;
+    }
+
+    .mystic-emblem::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 1px dashed rgba(126, 249, 255, 0.45);
+      animation: spinSlow 24s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    .title-group h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #ffffff, #7ef9ff, #00b8d9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 24px rgba(56, 242, 255, 0.25);
+    }
+
+    .title-group p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      letter-spacing: 1.5px;
+      margin-top: 4px;
+      font-family: 'Cinzel', 'Noto Sans TC', serif;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      background: rgba(4, 18, 32, 0.75);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 4px;
+      backdrop-filter: blur(12px);
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-family: inherit;
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(0, 184, 217, 0.45), rgba(56, 242, 255, 0.25));
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 242, 255, 0.35);
+      font-weight: 500;
+    }
+
+    .pill-btn:hover:not(.active) {
+      color: var(--cyan-neon);
+    }
+
+    /* 玻璃擬態卡片 */
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(126, 249, 255, 0.18);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(56, 242, 255, 0.5);
+      box-shadow: 0 14px 42px rgba(0, 229, 255, 0.14), inset 0 1px 0 rgba(126, 249, 255, 0.3);
+    }
+
+    /* KPI 總覽列 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 242, 255, 0.12);
+      color: var(--aqua-bright);
+      border: 1px solid rgba(56, 242, 255, 0.25);
+    }
+
+    .kpi-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 12px 0 6px;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(56, 242, 255, 0.35);
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--cyan-neon);
+      opacity: 0.85;
+    }
+
+    /* 主要視覺分析區 */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--aqua-bright);
+      box-shadow: 0 0 10px var(--aqua-bright);
+    }
+
+    /* 星環圓餅圖 */
+    .donut-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 10px 0;
+    }
+
+    .donut-stage {
+      position: relative;
+      width: 270px;
+      height: 270px;
+      display: grid;
+      place-items: center;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(56, 242, 255, 0.24);
+      pointer-events: none;
+      animation: spinSlow 45s linear infinite reverse;
+    }
+
+    .donut-center {
+      position: absolute;
+      text-align: center;
+      pointer-events: none;
+      max-width: 145px;
+    }
+
+    .donut-center-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    .donut-center-amount {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--aqua-bright);
+      margin: 4px 0;
+      text-shadow: 0 0 14px rgba(56, 242, 255, 0.45);
+    }
+
+    .donut-center-pct {
+      font-size: 0.8rem;
+      color: #ffffff;
+      opacity: 0.9;
+    }
+
+    .legend-list {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(3, 15, 28, 0.6);
+      border: 1px solid rgba(56, 242, 255, 0.12);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .legend-item:hover, .legend-item.active {
+      border-color: var(--aqua-bright);
+      background: rgba(12, 46, 74, 0.75);
+      transform: translateY(-2px);
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-pct {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      color: var(--cyan-neon);
+    }
+
+    /* 趨勢圖 */
+    .trend-container {
+      width: 100%;
+      position: relative;
+    }
+
+    .trend-legend {
+      display: flex;
+      gap: 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .trend-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .line-swatch {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    #trendSvg {
+      width: 100%;
+      height: 290px;
+      overflow: visible;
+      margin-top: 8px;
+    }
+
+    /* 互動模擬器與明細 */
+    .simulator-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .simulator-grid { grid-template-columns: 1fr; }
+    }
+
+    .stream-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stream-row {
+      background: rgba(3, 14, 26, 0.65);
+      border: 1px solid rgba(56, 242, 255, 0.15);
+      border-radius: 14px;
+      padding: 14px 16px;
+      transition: border-color 0.25s ease;
+    }
+
+    .stream-row:hover {
+      border-color: rgba(56, 242, 255, 0.45);
+    }
+
+    .stream-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .stream-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stream-badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-passive {
+      background: rgba(56, 242, 255, 0.16);
+      color: var(--aqua-bright);
+      border: 1px solid rgba(56, 242, 255, 0.35);
+    }
+
+    .badge-active {
+      background: rgba(127, 179, 196, 0.14);
+      color: #b8e4f0;
+      border: 1px solid rgba(127, 179, 196, 0.3);
+    }
+
+    .stream-amount-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stream-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.95rem;
+      color: #ffffff;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .del-btn:hover {
+      color: #ff6b8b;
+      background: rgba(255, 107, 139, 0.12);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(12, 42, 66, 0.9);
+      border-radius: 999px;
+      outline: none;
+      border: 1px solid rgba(56, 242, 255, 0.2);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--aqua-bright);
+      cursor: pointer;
+      box-shadow: 0 0 12px var(--aqua-bright);
+      border: 2px solid #031322;
+    }
+
+    .add-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px dashed rgba(56, 242, 255, 0.45);
+      background: rgba(56, 242, 255, 0.06);
+      color: var(--aqua-bright);
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      font-family: inherit;
+    }
+
+    .add-btn:hover {
+      background: rgba(56, 242, 255, 0.16);
+      box-shadow: 0 0 18px rgba(56, 242, 255, 0.2);
+    }
+
+    /* 洞察與評級面板 */
+    .insight-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .meter-card {
+      background: rgba(3, 14, 26, 0.65);
+      border: 1px solid rgba(56, 242, 255, 0.16);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(6, 24, 42, 0.95);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 242, 255, 0.2);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #007799, #00e5ff, #99ffff);
+      box-shadow: 0 0 14px rgba(56, 242, 255, 0.65);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .oracle-note {
+      background: linear-gradient(145deg, rgba(8, 38, 62, 0.7), rgba(4, 18, 32, 0.85));
+      border-left: 3px solid var(--aqua-bright);
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      line-height: 1.65;
+      color: #d4f4fc;
+    }
+
+    .oracle-note strong {
+      color: var(--aqua-bright);
+      display: block;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+
+    /* 彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 6, 12, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #061829;
+      border: 1px solid var(--aqua-bright);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 0 40px rgba(0, 229, 255, 0.25);
+    }
+
+    .modal h3 {
+      margin-bottom: 16px;
+      color: var(--aqua-bright);
+      letter-spacing: 1px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 242, 255, 0.3);
+      background: rgba(3, 12, 22, 0.9);
+      color: #ffffff;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-secondary {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(127, 179, 196, 0.35);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      padding: 8px 18px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #00b8d9, #38f2ff);
+      color: #021019;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(56, 242, 255, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+  <div class="aurora-orb orb-1"></div>
+  <div class="aurora-orb orb-2"></div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="mystic-emblem">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38f2ff" stroke-width="1.6">
+            <polygon points="12 2 15.5 8.5 22 12 15.5 15.5 12 22 8.5 15.5 2 12 8.5 8.5 12 2" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </div>
+        <div class="title-group">
+          <h1>深海星圖 · 收入結構全覽</h1>
+          <p>AQUA MYSTIC WEALTH ARCHITECTURE</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="pill-group" id="periodGroup">
+          <button class="pill-btn active" data-period="month">本月週期</button>
+          <button class="pill-btn" data-period="quarter">本季累計</button>
+          <button class="pill-btn" data-period="year">年度推估</button>
+        </div>
+        <div class="pill-group" id="currencyGroup">
+          <button class="pill-btn active" data-currency="TWD">TWD $</button>
+          <button class="pill-btn" data-currency="USD">USD $</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI 總覽 -->
+    <section class="kpi-grid">
+      <div class="glass-card">
+        <div class="kpi-label">總能量流入 <span class="kpi-tag">TOTAL INFLOW</span></div>
+        <div class="kpi-value" id="kpiTotal">$0</div>
+        <div class="kpi-sub" id="kpiGrowth">較上期 +12.4% 潮汐增長</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-label">主動核心收入 <span class="kpi-tag">ACTIVE</span></div>
+        <div class="kpi-value" id="kpiActive">$0</div>
+        <div class="kpi-sub" id="kpiActivePct">佔總結構 0%</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-label">被動複利湧泉 <span class="kpi-tag">PASSIVE</span></div>
+        <div class="kpi-value" id="kpiPassive">$0</div>
+        <div class="kpi-sub" id="kpiPassivePct">佔總結構 0%</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-label">結構護城河評級 <span class="kpi-tag">STABILITY</span></div>
+        <div class="kpi-value" id="kpiGrade">A+</div>
+        <div class="kpi-sub" id="kpiSources">共 0 個活躍收入節點</div>
+      </div>
+    </section>
+
+    <!-- 圖表視覺化區 -->
+    <section class="main-grid">
+      <div class="glass-card">
+        <div class="section-header">
+          <div class="section-title">星環能量分佈圖</div>
+          <span style="font-size:0.78rem;color:var(--text-muted);">懸停或點擊查看節點</span>
+        </div>
+        <div class="donut-wrapper">
+          <div class="donut-stage">
+            <div class="orbit-ring"></div>
+            <svg id="donutSvg" width="250" height="250" viewBox="0 0 250 250"></svg>
+            <div class="donut-center">
+              <div class="donut-center-title" id="centerTitle">總收入結構</div>
+              <div class="donut-center-amount" id="centerAmount">$0</div>
+              <div class="donut-center-pct" id="centerPct">100%</div>
+            </div>
+          </div>
+          <div class="legend-list" id="legendList"></div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-header">
+          <div class="section-title">潮汐現金流趨勢軌跡</div>
+          <div class="trend-legend">
+            <span><i class="line-swatch" style="background:#38f2ff;box-shadow:0 0 8px #38f2ff;"></i>被動湧泉</span>
+            <span><i class="line-swatch" style="background:#0088aa;"></i>主動核心</span>
+          </div>
+        </div>
+        <div class="trend-container">
+          <svg id="trendSvg" viewBox="0 0 620 280" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 互動模擬器與財務星象洞察 -->
+    <section class="simulator-grid">
+      <div class="glass-card">
+        <div class="section-header">
+          <div class="section-title">即時引力模擬器（調整月基準額）</div>
+          <button class="pill-btn" id="resetBtn" style="border:1px solid rgba(56,242,255,0.25);font-size:0.78rem;">重置預設</button>
+        </div>
+        <div class="stream-list" id="streamList"></div>
+        <button class="add-btn" id="openModalBtn">＋ 新增神秘收入節點</button>
+      </div>
+
+      <div class="glass-card insight-box">
+        <div>
+          <div class="section-header">
+            <div class="section-title">深海星象洞察</div>
+          </div>
+
+          <div class="meter-card" style="margin-bottom:14px;">
+            <div class="meter-head">
+              <span>被動收入自由度</span>
+              <span id="passiveFreedomText" style="color:var(--aqua-bright);font-family:'Orbitron',sans-serif;">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="passiveBar" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="meter-card">
+            <div class="meter-head">
+              <span>多元抗風險分散度</span>
+              <span id="diversityText" style="color:var(--aqua-bright);font-family:'Orbitron',sans-serif;">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="diversityBar" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="oracle-note" id="oracleNote">
+          <strong>✦ 星軌解析</strong>
+          正在校準您的現金流星象...
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 新增節點彈窗 -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3>新增收入節點</h3>
+      <div class="form-group">
+        <label>節點名稱</label>
+        <input type="text" id="newName" placeholder="例如：AI 自動化顧問 / 版稅收益" />
+      </div>
+      <div class="form-group">
+        <label>收入屬性</label>
+        <select id="newType">
+          <option value="passive">被動湧泉 (Passive)</option>
+          <option value="active">主動核心 (Active)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>每月基準金額 (TWD)</label>
+        <input type="number" id="newAmount" value="25000" min="0" step="1000" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="closeModalBtn">取消</button>
+        <button class="btn-primary" id="saveStreamBtn">納入星圖</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 水藍神秘光譜色票
+    const AQUA_PALETTE = [
+      '#38f2ff', // 極光水藍
+      '#00b8d9', // 深海青藍
+      '#7ef9ff', // 冰晶亮青
+      '#008ba3', // 幽暗海藍
+      '#26c6da', // 碧波水色
+      '#4dd0e1', // 淺海薄荷
+      '#006064'  // 淵海墨青
+    ];
+
+    const DEFAULT_STREAMS = [
+      { id: 1, name: '核心專業薪資', type: 'active', monthlyTWD: 85000 },
+      { id: 2, name: 'AI 與自動化專案接案', type: 'active', monthlyTWD: 42000 },
+      { id: 3, name: '高股息與 ETF 現金流', type: 'passive', monthlyTWD: 28000 },
+      { id: 4, name: '數位資產與系統授權', type: 'passive', monthlyTWD: 19000 },
+      { id: 5, name: '不動產與空間分潤', type: 'passive', monthlyTWD: 16000 }
+    ];
+
+    let streams = JSON.parse(JSON.stringify(DEFAULT_STREAMS));
+    let period = 'month'; // month | quarter | year
+    let currency = 'TWD'; // TWD | USD
+    let activeSliceId = null;
+
+    const USD_RATE = 32.2;
+    const PERIOD_MULT = { month: 1, quarter: 3, year: 12 };
+
+    function formatMoney(twdAmount) {
+      const scaled = twdAmount * PERIOD_MULT[period];
+      const val = currency === 'TWD' ? scaled : scaled / USD_RATE;
+      return currency === 'TWD'
+        ? 'NT$ ' + Math.round(val).toLocaleString('en-US')
+        : 'US$ ' + Math.round(val).toLocaleString('en-US');
+    }
+
+    function renderAll() {
+      const totalMonthly = streams.reduce((s, item) => s + item.monthlyTWD, 0);
+      const activeMonthly = streams.filter(i => i.type === 'active').reduce((s, i) => s + i.monthlyTWD, 0);
+      const passiveMonthly = streams.filter(i => i.type === 'passive').reduce((s, i) => s + i.monthlyTWD, 0);
+
+      const activePct = totalMonthly ? Math.round((activeMonthly / totalMonthly) * 100) : 0;
+      const passivePct = totalMonthly ? 100 - activePct : 0;
+
+      // 更新 KPI
+      document.getElementById('kpiTotal').textContent = formatMoney(totalMonthly);
+      document.getElementById('kpiActive').textContent = formatMoney(activeMonthly);
+      document.getElementById('kpiActivePct').textContent = `佔總結構 ${activePct}%`;
+      document.getElementById('kpiPassive').textContent = formatMoney(passiveMonthly);
+      document.getElementById('kpiPassivePct').textContent = `佔總結構 ${passivePct}%`;
+      document.getElementById('kpiSources').textContent = `共 ${streams.length} 個活躍收入節點`;
+
+      // 護城河評級
+      let grade = 'B';
+      if (passivePct >= 50 && streams.length >= 4) grade = 'SSS';
+      else if (passivePct >= 35 && streams.length >= 4) grade = 'S+';
+      else if (passivePct >= 25) grade = 'A+';
+      else if (streams.length >= 3) grade = 'A';
+      document.getElementById('kpiGrade').textContent = grade;
+
+      renderDonut(totalMonthly);
+      renderTrend(activeMonthly, passiveMonthly);
+      renderSimulator();
+      renderInsights(totalMonthly, passivePct);
+    }
+
+    function renderDonut(totalMonthly) {
+      const svg = document.getElementById('donutSvg');
+      const legendList = document.getElementById('legendList');
+      svg.innerHTML = `
+        <defs>
+          <filter id="aquaGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+      `;
+      legendList.innerHTML = '';
+
+      const cx = 125, cy = 125, r = 88, strokeW = 22;
+      const circumference = 2 * Math.PI * r;
+      let cumulativePct = 0;
+
+      streams.forEach((item, idx) => {
+        const pct = totalMonthly > 0 ? item.monthlyTWD / totalMonthly : 0;
+        const color = AQUA_PALETTE[idx % AQUA_PALETTE.length];
+        const dashArray = `${Math.max(0, pct * circumference - 4)} ${circumference}`;
+        const dashOffset = -cumulativePct * circumference;
+        cumulativePct += pct;
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', cx);
+        circle.setAttribute('cy', cy);
+        circle.setAttribute('r', r);
+        circle.setAttribute('fill', 'none');
+        circle.setAttribute('stroke', color);
+        circle.setAttribute('stroke-width', activeSliceId === item.id ? strokeW + 5 : strokeW);
+        circle.setAttribute('stroke-dasharray', dashArray);
+        circle.setAttribute('stroke-dashoffset', dashOffset);
+        circle.setAttribute('transform', `rotate(-90 ${cx} ${cy})`);
+        circle.setAttribute('filter', 'url(#aquaGlow)');
+        circle.style.cursor = 'pointer';
+        circle.style.transition = 'all 0.3s ease';
+
+        const focusSlice = () => {
+          activeSliceId = item.id;
+          document.getElementById('centerTitle').textContent = item.name;
+          document.getElementById('centerAmount').textContent = formatMoney(item.monthlyTWD);
+          document.getElementById('centerPct').textContent = `${(pct * 100).toFixed(1)}%`;
+          document.querySelectorAll('.legend-item').forEach(el => {
+            el.classList.toggle('active', Number(el.dataset.id) === item.id);
+          });
+        };
+
+        circle.addEventListener('mouseenter', focusSlice);
+        circle.addEventListener('click', focusSlice);
+        svg.appendChild(circle);
+
+        // 圖例
+        const legend = document.createElement('div');
+        legend.className = 'legend-item' + (activeSliceId === item.id ? ' active' : '');
+        legend.dataset.id = item.id;
+        legend.innerHTML = `
+          <div class="legend-left">
+            <span class="legend-dot" style="background:${color};box-shadow:0 0 8px ${color};"></span>
+            <span>${item.name}</span>
+          </div>
+          <span class="legend-pct">${(pct * 100).toFixed(0)}%</span>
+        `;
+        legend.addEventListener('mouseenter', focusSlice);
+        legend.addEventListener('click', focusSlice);
+        legendList.appendChild(legend);
+      });
+
+      if (!activeSliceId || !streams.some(s => s.id === activeSliceId)) {
+        document.getElementById('centerTitle').textContent = '總能量結構';
+        document.getElementById('centerAmount').textContent = formatMoney(totalMonthly);
+        document.getElementById('centerPct').textContent = '100%';
+      }
+    }
+
+    function renderTrend(activeMonthly, passiveMonthly) {
+      const svg = document.getElementById('trendSvg');
+      const months = ['7月', '8月', '9月', '10月', '11月', '12月'];
+      const activeFactors = [0.88, 0.92, 0.90, 0.96, 0.98, 1.0];
+      const passiveFactors = [0.74, 0.79, 0.85, 0.90, 0.95, 1.0];
+
+      const mult = PERIOD_MULT[period] * (currency === 'TWD' ? 1 : 1 / USD_RATE);
+      const activeSeries = activeFactors.map(f => activeMonthly * f * mult);
+      const passiveSeries = passiveFactors.map(f => passiveMonthly * f * mult);
+      const maxVal = Math.max(...activeSeries, ...passiveSeries, 10) * 1.18;
+
+      const padL = 56, padR = 24, padT = 24, padB = 34;
+      const W = 620, H = 280;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const getX = i => padL + (i / (months.length - 1)) * plotW;
+      const getY = v => padT + plotH - (v / maxVal) * plotH;
+
+      const buildSmoothPath = pts => {
+        if (!pts.length) return '';
+        let d = `M ${pts[0].x} ${pts[0].y}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const xc = (pts[i].x + pts[i + 1].x) / 2;
+          const yc = (pts[i].y + pts[i + 1].y) / 2;
+          d += ` Q ${pts[i].x} ${pts[i].y}, ${xc} ${yc}`;
+        }
+        const last = pts[pts.length - 1];
+        d += ` T ${last.x} ${last.y}`;
+        return d;
+      };
+
+      const activePts = activeSeries.map((v, i) => ({ x: getX(i), y: getY(v), v }));
+      const passivePts = passiveSeries.map((v, i) => ({ x: getX(i), y: getY(v), v }));
+
+      const activeLine = buildSmoothPath(activePts);
+      const passiveLine = buildSmoothPath(passivePts);
+      const passiveArea = `${passiveLine} L ${passivePts[passivePts.length - 1].x} ${padT + plotH} L ${passivePts[0].x} ${padT + plotH} Z`;
+
+      let gridHtml = '';
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * plotH;
+        const val = Math.round(((4 - g) / 4) * maxVal);
+        const label = val >= 1000 ? Math.round(val / 1000) + 'k' : val;
+        gridHtml += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(56,242,255,0.1)" stroke-dasharray="4 4" />
+          <text x="${padL - 10}" y="${y + 4}" fill="#7fb3c4" font-size="11" text-anchor="end" font-family="Orbitron">${label}</text>
+        `;
+      }
+
+      const xLabels = months.map((m, i) => `
+        <text x="${getX(i)}" y="${H - 8}" fill="#7fb3c4" font-size="12" text-anchor="middle">${m}</text>
+      `).join('');
+
+      const dotsHtml = passivePts.map((p, i) => `
+        <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#030a12" stroke="#38f2ff" stroke-width="2.5" />
+        <circle cx="${activePts[i].x}" cy="${activePts[i].y}" r="3.5" fill="#0088aa" />
+      `).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="passiveGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38f2ff" stop-opacity="0.38" />
+            <stop offset="100%" stop-color="#38f2ff" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>
+        ${gridHtml}
+        ${xLabels}
+        <path d="${passiveArea}" fill="url(#passiveGrad)" />
+        <path d="${activeLine}" fill="none" stroke="#0088aa" stroke-width="2.2" stroke-dasharray="6 4" />
+        <path d="${passiveLine}" fill="none" stroke="#38f2ff" stroke-width="3" />
+        ${dotsHtml}
+      `;
+    }
+
+    function renderSimulator() {
+      const list = document.getElementById('streamList');
+      list.innerHTML = '';
+
+      streams.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'stream-row';
+        row.innerHTML = `
+          <div class="stream-top">
+            <div class="stream-info">
+              <span>${item.name}</span>
+              <span class="stream-badge ${item.type === 'passive' ? 'badge-passive' : 'badge-active'}">
+                ${item.type === 'passive' ? '被動湧泉' : '主動核心'}
+              </span>
+            </div>
+            <div class="stream-amount-box">
+              <span class="stream-val">${formatMoney(item.monthlyTWD)}</span>
+              ${streams.length > 1 ? `<button class="del-btn" title="移除節點" data-del="${item.id}">✕</button>` : ''}
+            </div>
+          </div>
+          <input type="range" min="0" max="250000" step="1000" value="${item.monthlyTWD}" data-slider="${item.id}" />
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('input[type="range"]').forEach(slider => {
+        slider.addEventListener('input', e => {
+          const id = Number(e.target.dataset.slider);
+          const target = streams.find(s => s.id === id);
+          if (target) {
+            target.monthlyTWD = Number(e.target.value);
+            renderAll();
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const id = Number(e.target.dataset.del);
+          streams = streams.filter(s => s.id !== id);
+          if (activeSliceId === id) activeSliceId = null;
+          renderAll();
+        });
+      });
+    }
+
+    function renderInsights(totalMonthly, passivePct) {
+      // 計算 Herfindahl 多元分散度
+      let hhi = 0;
+      if (totalMonthly > 0) {
+        streams.forEach(s => {
+          const share = s.monthlyTWD / totalMonthly;
+          hhi += share * share;
+        });
+      }
+      const diversity = totalMonthly > 0 ? Math.min(100, Math.round((1 - hhi) * 125)) : 0;
+
+      document.getElementById('passiveFreedomText').textContent = `${passivePct}%`;
+      document.getElementById('passiveBar').style.width = `${passivePct}%`;
+
+      document.getElementById('diversityText').textContent = `${diversity}%`;
+      document.getElementById('diversityBar').style.width = `${diversity}%`;
+
+      const note = document.getElementById('oracleNote');
+      let advice = '';
+      if (passivePct >= 45) {
+        advice = `您的被動湧泉已達 <strong>${passivePct}%</strong>，現金流結構呈現深海穩態共振，具備高度財務自主韌性。`;
+      } else if (passivePct >= 25) {
+        advice = `目前被動結構佔 <strong>${passivePct}%</strong>，核心收入穩健。建議將主動盈餘持續注入系統化或資產型節點，向 40% 黃金平衡邁進。`;
+      } else {
+        advice = `當前結構高度依賴主動核心（<strong>${100 - passivePct}%</strong>）。建議逐步建立可複製的數位產品、自動化服務或股息池以強化護城河。`;
+      }
+      note.innerHTML = `<strong>✦ 星軌解析</strong>${advice}`;
+    }
+
+    // 切換按鈕事件
+    document.querySelectorAll('#periodGroup .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#periodGroup .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        period = btn.dataset.period;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#currencyGroup .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#currencyGroup .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currency = btn.dataset.currency;
+        renderAll();
+      });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      streams = JSON.parse(JSON.stringify(DEFAULT_STREAMS));
+      activeSliceId = null;
+      renderAll();
+    });
+
+    // 彈窗控制
+    const modal = document.getElementById('modalBackdrop');
+    document.getElementById('openModalBtn').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
+    document.getElementById('saveStreamBtn').addEventListener('click', () => {
+      const name = document.getElementById('newName').value.trim() || '新星象收入';
+      const type = document.getElementById('newType').value;
+      const monthlyTWD = Math.max(0, Number(document.getElementById('newAmount').value) || 0);
+      streams.push({ id: Date.now(), name, type, monthlyTWD });
+      document.getElementById('newName').value = '';
+      modal.classList.remove('open');
+      renderAll();
+    });
+
+    // 星海粒子背景動畫
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function initStars() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+        alpha: Math.random() * 0.6 + 0.2
+      }));
+    }
+
+    function animateStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach((s, i) => {
+        s.x += s.vx;
+        s.y += s.vy;
+        if (s.x < 0 || s.x > canvas.width) s.vx *= -1;
+        if (s.y < 0 || s.y > canvas.height) s.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(126, 249, 255, ${s.alpha})`;
+        ctx.fill();
+
+        for (let j = i + 1; j < stars.length; j++) {
+          const dx = s.x - stars[j].x;
+          const dy = s.y - stars[j].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 115) {
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(stars[j].x, stars[j].y);
+            ctx.strokeStyle = `rgba(56, 242, 255, ${(1 - dist / 115) * 0.14})`;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+      });
+      requestAnimationFrame(animateStars);
+    }
+
+    window.addEventListener('resize', initStars);
+    initStars();
+    animateStars();
+    renderAll();
+  </script>
+</body>
+</html>
