@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>滄瀾秘境・每月收入記錄儀</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-abyss: #020813;
+      --bg-deep: #051326;
+      --aqua-neon: #00F0FF;
+      --aqua-glow: #38BDF8;
+      --aqua-soft: #7DD3FC;
+      --glass-bg: rgba(7, 25, 48, 0.58);
+      --glass-border: rgba(0, 240, 255, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 15%, #082342 0%, #030d1d 45%, #01050c 100%);
+      color: #E0F7FA;
+      font-family: 'Noto Sans TC', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 神秘水波光暈背景 */
+    .abyss-aurora {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 75% 10%, rgba(0, 240, 255, 0.11), transparent 70%),
+        radial-gradient(ellipse 50% 50% at 15% 85%, rgba(14, 165, 233, 0.12), transparent 70%),
+        radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.04), transparent 80%);
+      animation: auroraShift 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraShift {
+      0% { transform: scale(1) translateY(0px); opacity: 0.85; }
+      100% { transform: scale(1.06) translateY(-15px); opacity: 1; }
+    }
+
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .mystic-title {
+      font-family: 'Cinzel', 'Noto Sans TC', serif;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 18px rgba(0, 240, 255, 0.55), 0 0 36px rgba(56, 189, 248, 0.25);
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px rgba(0, 5, 15, 0.65), inset 0 0 20px rgba(0, 240, 255, 0.04);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease;
+    }
+
+    .glass-panel:hover {
+      border-color: rgba(0, 240, 255, 0.42);
+      box-shadow: 0 12px 36px rgba(0, 12, 28, 0.78), inset 0 0 24px rgba(0, 240, 255, 0.08);
+    }
+
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--aqua-neon), transparent);
+      animation: scanLine 5s infinite linear;
+    }
+
+    @keyframes scanLine {
+      0% { left: -100%; }
+      100% { left: 160%; }
+    }
+
+    .aqua-input {
+      background: rgba(3, 14, 30, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #E0F7FA;
+      transition: all 0.25s ease;
+    }
+
+    .aqua-input:focus {
+      outline: none;
+      border-color: var(--aqua-neon);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.3);
+      background: rgba(5, 20, 42, 0.9);
+    }
+
+    .aqua-input::-webkit-calendar-picker-indicator {
+      filter: invert(84%) sepia(55%) saturate(1800%) hue-rotate(145deg) brightness(102%) contrast(102%);
+      cursor: pointer;
+    }
+
+    .btn-aqua {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(14, 165, 233, 0.35));
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      color: #E0F7FA;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.22);
+      transition: all 0.25s ease;
+    }
+
+    .btn-aqua:hover {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.38), rgba(14, 165, 233, 0.55));
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: rgba(7, 28, 54, 0.5);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #BAE6FD;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost:hover, .btn-ghost.active {
+      border-color: var(--aqua-neon);
+      background: rgba(0, 240, 255, 0.16);
+      color: #FFFFFF;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(2, 8, 19, 0.8);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 240, 255, 0.32);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 240, 255, 0.6);
+    }
+
+    .rune-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.45), transparent);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400/30 selection:text-cyan-100">
+  <div class="abyss-aurora"></div>
+  <canvas id="particleCanvas"></canvas>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- 頂部神秘標題列 -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+      <div>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center border border-cyan-400/50 bg-cyan-500/10 shadow-[0_0_20px_rgba(0,240,255,0.3)]">
+            <svg class="w-6 h-6 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4L12 3z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs tracking-[0.28em] text-cyan-400/80 uppercase">AQUA MYSTIC LEDGER • MONTHLY</p>
+            <h1 class="mystic-title text-2xl sm:text-3xl font-bold text-cyan-100">滄瀾秘境・每月收入記錄儀</h1>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="exportCSV()" class="btn-ghost px-3.5 py-2 rounded-lg text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+          <span>匯出 CSV</span>
+        </button>
+        <button onclick="exportJSON()" class="btn-ghost px-3.5 py-2 rounded-lg text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+          <span>備份 JSON</span>
+        </button>
+        <label class="btn-ghost px-3.5 py-2 rounded-lg text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+          <span>匯入還原</span>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)" />
+        </label>
+      </div>
+    </header>
+
+    <!-- 四大月度核心儀表板 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="glass-panel stat-card rounded-2xl p-5">
+        <div class="flex items-center justify-between text-cyan-300/75 text-xs tracking-wider mb-2">
+          <span>✦ 累積總收入</span>
+          <span class="px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/20 text-[11px]">ALL TIME</span>
+        </div>
+        <div id="statTotal" class="text-2xl sm:text-3xl font-bold text-white tracking-wide">$0</div>
+        <p id="statCount" class="text-xs text-cyan-300/60 mt-2">共 0 筆月度銘刻</p>
+      </div>
+
+      <div class="glass-panel stat-card rounded-2xl p-5">
+        <div class="flex items-center justify-between text-cyan-300/75 text-xs tracking-wider mb-2">
+          <span>✦ 今年度總收入</span>
+          <span id="currentYearBadge" class="px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/20 text-[11px]">2026</span>
+        </div>
+        <div id="statYear" class="text-2xl sm:text-3xl font-bold text-cyan-200 tracking-wide">$0</div>
+        <p id="statYearMonths" class="text-xs text-cyan-300/60 mt-2">涵蓋 0 個活躍月份</p>
+      </div>
+
+      <div class="glass-panel stat-card rounded-2xl p-5">
+        <div class="flex items-center justify-between text-cyan-300/75 text-xs tracking-wider mb-2">
+          <span>✦ 本月收入</span>
+          <span id="momBadge" class="px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/20 text-[11px]">較上月 --</span>
+        </div>
+        <div id="statThisMonth" class="text-2xl sm:text-3xl font-bold text-cyan-300 tracking-wide">$0</div>
+        <p id="statThisMonthLabel" class="text-xs text-cyan-300/60 mt-2">當前月份：----/--</p>
+      </div>
+
+      <div class="glass-panel stat-card rounded-2xl p-5">
+        <div class="flex items-center justify-between text-cyan-300/75 text-xs tracking-wider mb-2">
+          <span>✦ 月均收入</span>
+          <span class="px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/20 text-[11px]">AVG / MO</span>
+        </div>
+        <div id="statAvgMonth" class="text-2xl sm:text-3xl font-bold text-sky-200 tracking-wide">$0</div>
+        <p id="statBestMonth" class="text-xs text-cyan-300/60 mt-2">最高月份：尚無紀錄</p>
+      </div>
+    </section>
+
+    <!-- 中間主要區塊：左側銘刻表單 + 右側月潮圖表 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+      <!-- 左側：每月收入銘刻表單 -->
+      <div class="lg:col-span-5 glass-panel rounded-2xl p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="formTitle" class="text-lg font-semibold text-cyan-100 flex items-center gap-2">
+              <span class="text-cyan-400">◈</span> 銘刻月度收入
+            </h2>
+            <button id="cancelEditBtn" onclick="resetForm()" class="hidden text-xs text-cyan-300 hover:text-white underline cursor-pointer">
+              取消編輯
+            </button>
+          </div>
+          <div class="rune-divider mb-5"></div>
+
+          <form id="incomeForm" class="space-y-4">
+            <input type="hidden" id="editId" value="" />
+
+            <div>
+              <label class="block text-xs text-cyan-300/85 mb-1.5 tracking-wider">歸屬月份</label>
+              <input type="month" id="monthInput" required class="aqua-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs text-cyan-300/85 mb-1.5 tracking-wider">收入來源類別</label>
+              <select id="categoryInput" class="aqua-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+                <option value="本業薪資">本業薪資</option>
+                <option value="接案與副業">接案與副業</option>
+                <option value="投資與股息">投資與股息</option>
+                <option value="獎金與分紅">獎金與分紅</option>
+                <option value="被動與其他">被動與其他</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs text-cyan-300/85 tracking-wider">收入金額 (NT$)</label>
+                <span class="text-[11px] text-cyan-400/70">點擊下方快捷累加</span>
+              </div>
+              <input type="number" id="amountInput" min="1" step="any" placeholder="請輸入金額..." required class="aqua-input w-full rounded-xl px-3.5 py-2.5 text-base font-semibold text-cyan-100" />
+              <div class="grid grid-cols-4 gap-2 mt-2">
+                <button type="button" onclick="addQuickAmount(1000)" class="btn-ghost py-1.5 rounded-lg text-xs cursor-pointer">+1,000</button>
+                <button type="button" onclick="addQuickAmount(5000)" class="btn-ghost py-1.5 rounded-lg text-xs cursor-pointer">+5,000</button>
+                <button type="button" onclick="addQuickAmount(10000)" class="btn-ghost py-1.5 rounded-lg text-xs cursor-pointer">+10,000</button>
+                <button type="button" onclick="addQuickAmount(50000)" class="btn-ghost py-1.5 rounded-lg text-xs cursor-pointer">+50,000</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-cyan-300/85 mb-1.5 tracking-wider">秘境備註（選填）</label>
+              <input type="text" id="noteInput" placeholder="例如：月薪入帳、專案尾款、ETF配息..." class="aqua-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-aqua w-full py-3 rounded-xl font-medium text-sm tracking-widest mt-2 cursor-pointer">
+              ✦ 封存本月星輝紀錄
+            </button>
+          </form>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-cyan-500/15 flex items-center justify-between text-xs text-cyan-300/55">
+          <span>資料自動保存於本機瀏覽器</span>
+          <button onclick="loadSampleData()" class="hover:text-cyan-200 underline cursor-pointer">載入範例數據</button>
+        </div>
+      </div>
+
+      <!-- 右側：月潮收入星象圖 -->
+      <div class="lg:col-span-7 glass-panel rounded-2xl p-6 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h2 class="text-lg font-semibold text-cyan-100 flex items-center gap-2">
+            <span class="text-cyan-400">◈</span> 月潮收入星象圖
+          </h2>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setChartType('bar')" id="btnChartBar" class="btn-ghost active px-2.5 py-1 rounded-lg text-xs cursor-pointer">長條趨勢</button>
+            <button onclick="setChartType('line')" id="btnChartLine" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">面積折線</button>
+            <button onclick="setChartType('doughnut')" id="btnChartDoughnut" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">來源佔比</button>
+            <span class="text-cyan-500/30 mx-1">|</span>
+            <button onclick="setChartRange(6)" id="btnRange6" class="btn-ghost active px-2.5 py-1 rounded-lg text-xs cursor-pointer">近6月</button>
+            <button onclick="setChartRange(12)" id="btnRange12" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">近12月</button>
+            <button onclick="setChartRange(0)" id="btnRangeAll" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">全部</button>
+          </div>
+        </div>
+        <div class="rune-divider mb-4"></div>
+        <div class="relative flex-1 min-h-[290px] w-full flex items-center justify-center">
+          <canvas id="incomeChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 下方：月度帳冊列表與篩選 -->
+    <section class="glass-panel rounded-2xl p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+        <div class="flex items-center gap-3">
+          <h2 class="text-lg font-semibold text-cyan-100 flex items-center gap-2">
+            <span class="text-cyan-400">◈</span> 深海月度帳冊
+          </h2>
+          <div class="inline-flex rounded-lg p-0.5 bg-slate-950/60 border border-cyan-500/20">
+            <button onclick="setViewMode('grouped')" id="btnViewGrouped" class="btn-ghost active px-3 py-1 rounded-md text-xs cursor-pointer">按月分組</button>
+            <button onclick="setViewMode('list')" id="btnViewList" class="btn-ghost px-3 py-1 rounded-md text-xs cursor-pointer">完整明細</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="filterYear" onchange="renderAll()" class="aqua-input rounded-lg px-3 py-1.5 text-xs">
+            <option value="ALL">所有年份</option>
+          </select>
+          <select id="filterCategory" onchange="renderAll()" class="aqua-input rounded-lg px-3 py-1.5 text-xs">
+            <option value="ALL">所有類別</option>
+            <option value="本業薪資">本業薪資</option>
+            <option value="接案與副業">接案與副業</option>
+            <option value="投資與股息">投資與股息</option>
+            <option value="獎金與分紅">獎金與分紅</option>
+            <option value="被動與其他">被動與其他</option>
+          </select>
+          <input type="text" id="searchInput" oninput="renderAll()" placeholder="搜尋備註或月份 (如 2026-12)..." class="aqua-input rounded-lg px-3 py-1.5 text-xs w-48 sm:w-56" />
+          <button onclick="clearAllRecords()" class="px-3 py-1.5 rounded-lg text-xs border border-rose-400/30 text-rose-300/80 hover:bg-rose-500/15 hover:text-rose-200 transition cursor-pointer">
+            清空全部
+          </button>
+        </div>
+      </div>
+
+      <div class="rune-divider mb-5"></div>
+
+      <!-- 動態內容容器 -->
+      <div id="recordsContainer" class="space-y-4"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'aqua_mystic_monthly_income_v1';
+    let records = [];
+    let chartType = 'bar';
+    let chartRange = 6; // 6, 12, or 0 (all)
+    let viewMode = 'grouped'; // 'grouped' or 'list'
+    let chartInstance = null;
+    let collapsedMonths = new Set();
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      initParticles();
+      setDefaultMonth();
+      loadRecords();
+      renderAll();
+    });
+
+    function setDefaultMonth() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      document.getElementById('monthInput').value = `${yyyy}-${mm}`;
+      document.getElementById('currentYearBadge').textContent = yyyy;
+      document.getElementById('statThisMonthLabel').textContent = `當前月份：${yyyy}-${mm}`;
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        records = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        records = [];
+      }
+    }
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function addQuickAmount(val) {
+      const input = document.getElementById('amountInput');
+      const current = parseFloat(input.value) || 0;
+      input.value = current + val;
+    }
+
+    // 表單送出（新增或編輯）
+    document.getElementById('incomeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const month = document.getElementById('monthInput').value;
+      const category = document.getElementById('categoryInput').value;
+      const amount = parseFloat(document.getElementById('amountInput').value);
+      const note = document.getElementById('noteInput').value.trim();
+
+      if (!month || isNaN(amount) || amount <= 0) return;
+
+      if (editId) {
+        const idx = records.findIndex(r => r.id === editId);
+        if (idx !== -1) {
+          records[idx] = { ...records[idx], month, category, amount, note };
+        }
+      } else {
+        records.push({
+          id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          month,
+          category,
+          amount,
+          note
+        });
+      }
+
+      saveRecords();
+      resetForm();
+      renderAll();
+    });
+
+    function editRecord(id) {
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+      document.getElementById('editId').value = rec.id;
+      document.getElementById('monthInput').value = rec.month;
+      document.getElementById('categoryInput').value = rec.category;
+      document.getElementById('amountInput').value = rec.amount;
+      document.getElementById('noteInput').value = rec.note || '';
+
+      document.getElementById('formTitle').innerHTML = '<span class="text-cyan-400">◈</span> 編輯月度星輝紀錄';
+      document.getElementById('submitBtn').textContent = '✦ 更新並封存紀錄';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      document.getElementById('incomeForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetForm() {
+      document.getElementById('editId').value = '';
+      document.getElementById('amountInput').value = '';
+      document.getElementById('noteInput').value = '';
+      setDefaultMonth();
+      document.getElementById('formTitle').innerHTML = '<span class="text-cyan-400">◈</span> 銘刻月度收入';
+      document.getElementById('submitBtn').textContent = '✦ 封存本月星輝紀錄';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    function deleteRecord(id) {
+      records = records.filter(r => r.id !== id);
+      saveRecords();
+      renderAll();
+    }
+
+    function clearAllRecords() {
+      if (!records.length) return;
+      if (confirm('確定要清空所有深海月度收入紀錄嗎？此動作無法復原。')) {
+        records = [];
+        saveRecords();
+        renderAll();
+      }
+    }
+
+    function formatCurrency(num) {
+      return '$' + Math.round(num).toLocaleString('zh-TW');
+    }
+
+    function renderAll() {
+      updateYearFilterOptions();
+      updateStats();
+      updateChart();
+      renderRecordsList();
+    }
+
+    function updateYearFilterOptions() {
+      const select = document.getElementById('filterYear');
+      const currentVal = select.value;
+      const years = [...new Set(records.map(r => r.month.slice(0, 4)))].sort((a, b) => b.localeCompare(a));
+      select.innerHTML = '<option value="ALL">所有年份</option>' +
+        years.map(y => `<option value="${y}">${y} 年</option>`).join('');
+      if (years.includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function updateStats() {
+      const now = new Date();
+      const curYear = String(now.getFullYear());
+      const curMonth = `${curYear}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+      const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const prevMonth = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+
+      let total = 0;
+      let yearTotal = 0;
+      let thisMonthTotal = 0;
+      let prevMonthTotal = 0;
+      const monthSums = {};
+      const yearMonths = new Set();
+
+      records.forEach(r => {
+        total += r.amount;
+        monthSums[r.month] = (monthSums[r.month] || 0) + r.amount;
+        if (r.month.startsWith(curYear)) {
+          yearTotal += r.amount;
+          yearMonths.add(r.month);
+        }
+        if (r.month === curMonth) thisMonthTotal += r.amount;
+        if (r.month === prevMonth) prevMonthTotal += r.amount;
+      });
+
+      const activeMonthsCount = Object.keys(monthSums).length;
+      const avgMonth = activeMonthsCount > 0 ? total / activeMonthsCount : 0;
+
+      let bestMonthStr = '尚無紀錄';
+      if (activeMonthsCount > 0) {
+        const bestEntry = Object.entries(monthSums).sort((a, b) => b[1] - a[1])[0];
+        bestMonthStr = `最高月份：${bestEntry[0]} (${formatCurrency(bestEntry[1])})`;
+      }
+
+      document.getElementById('statTotal').textContent = formatCurrency(total);
+      document.getElementById('statCount').textContent = `共 ${records.length} 筆月度銘刻（${activeMonthsCount} 個月份）`;
+
+      document.getElementById('statYear').textContent = formatCurrency(yearTotal);
+      document.getElementById('statYearMonths').textContent = `涵蓋 ${yearMonths.size} 個活躍月份`;
+
+      document.getElementById('statThisMonth').textContent = formatCurrency(thisMonthTotal);
+      const momBadge = document.getElementById('momBadge');
+      if (prevMonthTotal > 0) {
+        const diffPct = ((thisMonthTotal - prevMonthTotal) / prevMonthTotal) * 100;
+        const sign = diffPct >= 0 ? '+' : '';
+        momBadge.textContent = `較上月 ${sign}${diffPct.toFixed(1)}%`;
+        momBadge.className = `px-2 py-0.5 rounded-full border text-[11px] ${
+          diffPct >= 0
+            ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
+            : 'bg-rose-500/15 border-rose-400/35 text-rose-300'
+        }`;
+      } else {
+        momBadge.textContent = '較上月 --';
+        momBadge.className = 'px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/20 text-[11px]';
+      }
+
+      document.getElementById('statAvgMonth').textContent = formatCurrency(avgMonth);
+      document.getElementById('statBestMonth').textContent = bestMonthStr;
+    }
+
+    function setChartType(type) {
+      chartType = type;
+      ['bar', 'line', 'doughnut'].forEach(t => {
+        const btn = document.getElementById('btnChart' + t.charAt(0).toUpperCase() + t.slice(1));
+        btn.classList.toggle('active', t === type);
+      });
+      updateChart();
+    }
+
+    function setChartRange(range) {
+      chartRange = range;
+      document.getElementById('btnRange6').classList.toggle('active', range === 6);
+      document.getElementById('btnRange12').classList.toggle('active', range === 12);
+      document.getElementById('btnRangeAll').classList.toggle('active', range === 0);
+      updateChart();
+    }
+
+    function updateChart() {
+      const ctx = document.getElementById('incomeChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+
+      // 依月份彙總並排序
+      const monthMap = {};
+      records.forEach(r => {
+        monthMap[r.month] = (monthMap[r.month] || 0) + r.amount;
+      });
+      let sortedMonths = Object.keys(monthMap).sort((a, b) => a.localeCompare(b));
+      if (chartRange > 0 && sortedMonths.length > chartRange) {
+        sortedMonths = sortedMonths.slice(-chartRange);
+      }
+
+      if (chartType === 'doughnut') {
+        const filteredRecs = chartRange > 0
+          ? records.filter(r => sortedMonths.includes(r.month))
+          : records;
+
+        const catMap = {};
+        filteredRecs.forEach(r => {
+          catMap[r.category] = (catMap[r.category] || 0) + r.amount;
+        });
+        const labels = Object.keys(catMap);
+        const data = Object.values(catMap);
+
+        chartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: labels.length ? labels : ['尚無數據'],
+            datasets: [{
+              data: data.length ? data : [1],
+              backgroundColor: data.length
+                ? ['#00F0FF', '#0EA5E9', '#38BDF8', '#2DD4BF', '#818CF8']
+                : ['rgba(56, 189, 248, 0.15)'],
+              borderColor: '#041224',
+              borderWidth: 3,
+              hoverOffset: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { color: '#BAE6FD', font: { family: 'Noto Sans TC', size: 12 }, padding: 16 }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (context) => {
+                    if (!data.length) return ' 尚無收入紀錄';
+                    const val = context.parsed;
+                    const sum = data.reduce((a, b) => a + b, 0);
+                    const pct = ((val / sum) * 100).toFixed(1);
+                    return ` ${context.label}: ${formatCurrency(val)} (${pct}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+        return;
+      }
+
+      const labels = sortedMonths.length ? sortedMonths : ['尚無月份'];
+      const values = sortedMonths.length ? sortedMonths.map(m => monthMap[m]) : [0];
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+      gradient.addColorStop(0, 'rgba(0, 240, 255, 0.45)');
+      gradient.addColorStop(1, 'rgba(14, 165, 233, 0.03)');
+
+      chartInstance = new Chart(ctx, {
+        type: chartType,
+        data: {
+          labels,
+          datasets: [{
+            label: '月度總收入',
+            data: values,
+            backgroundColor: chartType === 'bar' ? 'rgba(0, 240, 255, 0.35)' : gradient,
+            borderColor: '#00F0FF',
+            borderWidth: 2,
+            borderRadius: chartType === 'bar' ? 8 : 0,
+            fill: chartType === 'line',
+            tension: 0.35,
+            pointBackgroundColor: '#020813',
+            pointBorderColor: '#00F0FF',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(4, 18, 36, 0.92)',
+              borderColor: 'rgba(0, 240, 255, 0.45)',
+              borderWidth: 1,
+              titleColor: '#7DD3FC',
+              bodyColor: '#FFFFFF',
+              callbacks: {
+                label: (ctx) => ` 收入總額：${formatCurrency(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(56, 189, 248, 0.08)' },
+              ticks: { color: '#7DD3FC', font: { size: 12 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: 'rgba(56, 189, 248, 0.08)' },
+              ticks: {
+                color: '#7DD3FC',
+                font: { size: 11 },
+                callback: (v) => '$' + v.toLocaleString()
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById('btnViewGrouped').classList.toggle('active', mode === 'grouped');
+      document.getElementById('btnViewList').classList.toggle('active', mode === 'list');
+      renderRecordsList();
+    }
+
+    function toggleMonthGroup(month) {
+      if (collapsedMonths.has(month)) {
+        collapsedMonths.delete(month);
+      } else {
+        collapsedMonths.add(month);
+      }
+      renderRecordsList();
+    }
+
+    function getFilteredRecords() {
+      const yearFilter = document.getElementById('filterYear').value;
+      const catFilter = document.getElementById('filterCategory').value;
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      return records
+        .filter(r => {
+          if (yearFilter !== 'ALL' && !r.month.startsWith(yearFilter)) return false;
+          if (catFilter !== 'ALL' && r.category !== catFilter) return false;
+          if (keyword) {
+            const matchMonth = r.month.toLowerCase().includes(keyword);
+            const matchNote = (r.note || '').toLowerCase().includes(keyword);
+            const matchCat = r.category.toLowerCase().includes(keyword);
+            if (!matchMonth && !matchNote && !matchCat) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => b.month.localeCompare(a.month));
+    }
+
+    function renderRecordsList() {
+      const container = document.getElementById('recordsContainer');
+      const filtered = getFilteredRecords();
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-cyan-300/50">
+            <p class="text-base mb-1">✦ 深海星盤尚無符合條件的月度紀錄 ✦</p>
+            <p class="text-xs">請從上方表單銘刻一筆月度收入，或點擊「載入範例數據」體驗</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (viewMode === 'list') {
+        container.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-cyan-500/20 text-xs text-cyan-300/75 uppercase tracking-wider">
+                  <th class="py-3 px-4">歸屬月份</th>
+                  <th class="py-3 px-4">收入類別</th>
+                  <th class="py-3 px-4">秘境備註</th>
+                  <th class="py-3 px-4 text-right">金額</th>
+                  <th class="py-3 px-4 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-cyan-500/10 text-sm">
+                ${filtered.map(r => `
+                  <tr class="hover:bg-cyan-400/5 transition">
+                    <td class="py-3.5 px-4 font-medium text-cyan-200">${r.month}</td>
+                    <td class="py-3.5 px-4">
+                      <span class="px-2.5 py-0.5 rounded-full text-xs bg-cyan-500/15 border border-cyan-400/30 text-cyan-200">${r.category}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-cyan-100/75">${escapeHtml(r.note || '—')}</td>
+                    <td class="py-3.5 px-4 text-right font-semibold text-cyan-300">${formatCurrency(r.amount)}</td>
+                    <td class="py-3.5 px-4 text-right space-x-2">
+                      <button onclick="editRecord('${r.id}')" class="text-xs text-sky-300 hover:text-white cursor-pointer">編輯</button>
+                      <button onclick="deleteRecord('${r.id}')" class="text-xs text-rose-400/80 hover:text-rose-300 cursor-pointer">刪除</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      // 按月份分組檢視
+      const groups = {};
+      filtered.forEach(r => {
+        if (!groups[r.month]) groups[r.month] = [];
+        groups[r.month].push(r);
+      });
+
+      const sortedGroupMonths = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = sortedGroupMonths.map(month => {
+        const items = groups[month];
+        const monthSum = items.reduce((acc, cur) => acc + cur.amount, 0);
+        const isCollapsed = collapsedMonths.has(month);
+
+        return `
+          <div class="rounded-xl border border-cyan-500/20 bg-slate-950/45 overflow-hidden">
+            <div onclick="toggleMonthGroup('${month}')" class="flex items-center justify-between px-4 py-3.5 bg-cyan-950/35 hover:bg-cyan-900/30 cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <span class="text-cyan-400 text-xs transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}">▼</span>
+                <span class="font-bold text-cyan-100 tracking-wider">${month}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">${items.length} 筆明細</span>
+              </div>
+              <div class="text-base sm:text-lg font-bold text-cyan-300 tracking-wide">
+                ${formatCurrency(monthSum)}
+              </div>
+            </div>
+            ${isCollapsed ? '' : `
+              <div class="divide-y divide-cyan-500/10">
+                ${items.map(r => `
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 hover:bg-cyan-400/5 transition text-sm">
+                    <div class="flex items-center gap-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-xs bg-cyan-500/10 border border-cyan-400/25 text-cyan-200">${r.category}</span>
+                      <span class="text-cyan-100/80">${escapeHtml(r.note || '無備註')}</span>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-4">
+                      <span class="font-semibold text-white">${formatCurrency(r.amount)}</span>
+                      <div class="space-x-2">
+                        <button onclick="editRecord('${r.id}')" class="text-xs text-sky-300 hover:text-white cursor-pointer">編輯</button>
+                        <button onclick="deleteRecord('${r.id}')" class="text-xs text-rose-400/80 hover:text-rose-300 cursor-pointer">刪除</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // 匯出 CSV
+    function exportCSV() {
+      if (!records.length) return alert('目前沒有可匯出的紀錄。');
+      const header = ['月份,類別,金額,備註'];
+      const rows = records
+        .slice()
+        .sort((a, b) => b.month.localeCompare(a.month))
+        .map(r => `${r.month},"${r.category}",${r.amount},"${(r.note || '').replace(/"/g, '""')}"`);
+      const csvContent = '﻿' + header.concat(rows).join('
+');
+      downloadBlob(csvContent, `滄瀾秘境_每月收入報表_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+    }
+
+    // 匯出 JSON
+    function exportJSON() {
+      if (!records.length) return alert('目前沒有可備份的紀錄。');
+      downloadBlob(JSON.stringify(records, null, 2), `aqua_monthly_backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            records = parsed.filter(item => item.month && typeof item.amount === 'number');
+            saveRecords();
+            renderAll();
+            alert(`成功還原 ${records.length} 筆月度收入紀錄！`);
+          } else {
+            alert('JSON 格式不正確。');
+          }
+        } catch (err) {
+          alert('讀取檔案失敗，請確認檔案格式。');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // 載入範例數據
+    function loadSampleData() {
+      if (records.length > 0 && !confirm('載入範例數據將會覆蓋現有紀錄，確定繼續嗎？')) return;
+      records = [
+        { id: 's1', month: '2026-07', category: '本業薪資', amount: 68000, note: '7月本薪入帳' },
+        { id: 's2', month: '2026-07', category: '投資與股息', amount: 8500, note: '高股息 ETF 季配' },
+        { id: 's3', month: '2026-08', category: '本業薪資', amount: 68000, note: '8月本薪入帳' },
+        { id: 's4', month: '2026-08', category: '接案與副業', amount: 22000, note: '品牌網頁設計專案' },
+        { id: 's5', month: '2026-09', category: '本業薪資', amount: 68000, note: '9月本薪入帳' },
+        { id: 's6', month: '2026-09', category: '獎金與分紅', amount: 15000, note: '第三季績效獎金' },
+        { id: 's7', month: '2026-10', category: '本業薪資', amount: 70000, note: '調薪後本薪入帳' },
+        { id: 's8', month: '2026-10', category: '投資與股息', amount: 11200, note: '美債與股息配發' },
+        { id: 's9', month: '2026-11', category: '本業薪資', amount: 70000, note: '11月本薪入帳' },
+        { id: 's10', month: '2026-11', category: '接案與副業', amount: 18500, note: 'UI/UX 顧問費' },
+        { id: 's11', month: '2026-12', category: '本業薪資', amount: 70000, note: '12月本薪入帳' },
+        { id: 's12', month: '2026-12', category: '獎金與分紅', amount: 35000, note: '年終專案分紅' }
+      ];
+      saveRecords();
+      renderAll();
+    }
+
+    // 深海星塵水藍粒子動畫
+    function initParticles() {
+      const canvas = document.getElementById('particleCanvas');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const particles = Array.from({ length: 55 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.2 + 0.6,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -Math.random() * 0.35 - 0.1,
+        alpha: Math.random() * 0.6 + 0.2
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(0, 240, 255, ${p.alpha})`;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = '#00F0FF';
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
